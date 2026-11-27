@@ -12,7 +12,7 @@ const OX = 16; // design x -> canvas x
 const CX = 44; // mirror axis and the mascot's anchor column
 const FLOOR = 68; // first pixel row below the feet
 const BALL_X = 44;
-const BALL_Y = 53;
+const BALL_Y = 52;
 
 const C = {
   outline: '#05000a',
@@ -144,12 +144,12 @@ function getShapes() {
     (x, y) => !!BELLY[y] && x >= BELLY[y][0] && x <= BELLY[y][1],
     (_x, _y, edge) => (edge ? C.outline : C.skinDk),
   );
-  const inBall = (x: number, y: number) => (x - BALL_X) ** 2 + (y - BALL_Y) ** 2 <= 15.3 ** 2;
+  const inBall = (x: number, y: number) => (x - BALL_X) ** 2 + (y - BALL_Y) ** 2 <= 16.2 ** 2;
   const ball = new Shape(
-    BALL_X - 16,
-    37,
-    33,
-    33,
+    BALL_X - 17,
+    BALL_Y - 17,
+    35,
+    35,
     inBall,
     (x, y, edge) => (edge ? (!inBall(x, y - 1) ? C.rim : C.outline) : C.body),
   );
@@ -200,7 +200,7 @@ const TAIL: Array<[number, number, number, number]> = [
   [18, 53, 9, 9],
 ];
 
-type Eye = 'open' | 'closed' | 'happy' | 'squint' | 'wide' | 'x';
+export type Eye = 'open' | 'closed' | 'happy' | 'squint' | 'wide' | 'x';
 
 interface Pose {
   gy: number;
@@ -637,6 +637,47 @@ export class Shift {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.canvas, this.drawLeft, this.drawTop, W * this.scale, H * this.scale);
     ctx.imageSmoothingEnabled = smooth;
+  }
+
+  /**
+   * A still frame of Shift, cropped to its pixels at 1 design pixel per canvas pixel.
+   * Used for the logo, icons and share images so they always match the in-game sprite.
+   */
+  snapshot(o: { ball?: boolean; tongue?: number; eye?: Eye; roll?: number; facing?: 1 | -1 } = {}): HTMLCanvasElement {
+    const saved = { curl: this.curl, roll: this.roll, facing: this.facing, emote: this.emoteState, dizzy: this.dizzy };
+    this.curl = o.ball ? 1 : 0;
+    this.roll = o.roll ?? 0;
+    this.facing = o.facing ?? 1;
+    this.emoteState = null;
+    this.dizzy = 0;
+    const p = this.basePose();
+    p.eye = o.eye ?? 'open';
+    p.eyeX = 0;
+    p.eyeY = 0;
+    p.rowLift = 0;
+    p.tongue = o.tongue ?? 0;
+    this.b.clearRect(0, 0, W, H);
+    this.drawCreature(p);
+    const data = this.b.getImageData(0, 0, W, H).data;
+    let x0 = W;
+    let y0 = H;
+    let x1 = -1;
+    let y1 = -1;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (data[(y * W + x) * 4 + 3] === 0) continue;
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+    }
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, x1 - x0 + 1);
+    out.height = Math.max(1, y1 - y0 + 1);
+    out.getContext('2d')!.drawImage(this.buf, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    Object.assign(this, { curl: saved.curl, roll: saved.roll, facing: saved.facing, emoteState: saved.emote, dizzy: saved.dizzy });
+    return out;
   }
 
   /** The OS asks for reduced motion. */

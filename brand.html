@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet" />
+    <title>glitch_type brand assets</title>
+    <style>
+      body { margin: 0; padding: 24px; background: #1a1a1a; color: #ddd; font: 14px/1.5 system-ui, sans-serif; }
+      #out { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+      figure { margin: 0; }
+      figcaption { margin-top: 6px; color: #999; }
+      canvas, img { display: block; max-width: 100%; image-rendering: pixelated; }
+      #stage { position: absolute; left: -9999px; width: 400px; height: 200px; }
+    </style>
+  </head>
+  <body>
+    <p>Dev-only page. <code>scripts/brand.py</code> saves these into the repo.</p>
+    <div id="out"></div>
+    <div id="stage"></div>
+    <script type="module" src="/src/mascot/brand.ts"></script>
+  </body>
+</html>

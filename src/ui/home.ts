@@ -20,7 +20,10 @@ export const homeScreen: Screen = (root) => {
       <div class="cabinet">
         <div class="cab-marquee">
           <div class="bulbs" aria-hidden="true"></div>
-          <h1 class="marquee-text" data-text="GLITCH_TYPE">GLITCH_TYPE</h1>
+          <div class="marquee-title">
+            <img class="marquee-shift" src="/brand/shift.png" width="85" height="30" alt="" />
+            <h1 class="marquee-text" data-text="GLITCH_TYPE">GLITCH_TYPE</h1>
+          </div>
           <p class="marquee-sub">typing arcade · grab a crate to play</p>
           <div class="bulbs" aria-hidden="true"></div>
         </div>
