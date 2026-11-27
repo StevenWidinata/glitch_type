@@ -153,6 +153,67 @@ export const sfx = {
   },
 };
 
+/** Shift the keycap pangolin: tiny chiptune blips, all quiet enough to sit under a game. */
+export const shiftSfx = {
+  chirp(): void {
+    tone({ type: 'triangle', from: 880, to: 1480, dur: 0.07, vol: 0.1 });
+  },
+  curl(): void {
+    tone({ type: 'square', from: 620, to: 260, dur: 0.08, vol: 0.07 });
+    noise(0.05, 0.06, 3000);
+  },
+  uncurl(): void {
+    tone({ type: 'square', from: 300, to: 720, dur: 0.08, vol: 0.06 });
+  },
+  pop(): void {
+    tone({ type: 'triangle', from: 1300, to: 420, dur: 0.07, vol: 0.1 });
+    tone({ type: 'square', from: 2200, dur: 0.02, vol: 0.05 });
+  },
+  clack(): void {
+    tone({ type: 'square', from: 1700 + Math.random() * 400, to: 1100, dur: 0.025, vol: 0.05 });
+  },
+  land(impact = 0.5): void {
+    const k = Math.max(0.15, Math.min(1, impact));
+    tone({ type: 'sine', from: 180, to: 60, dur: 0.12, vol: 0.18 * k });
+    noise(0.06, 0.1 * k, 900);
+  },
+  grumble(): void {
+    tone({ type: 'square', from: 190, to: 150, dur: 0.12, vol: 0.08 });
+    tone({ type: 'square', from: 170, to: 120, dur: 0.16, vol: 0.08, delay: 0.14 });
+  },
+  glitch(): void {
+    for (let i = 0; i < 5; i++) {
+      tone({ type: 'sawtooth', from: 200 + Math.random() * 1600, dur: 0.04, vol: 0.06, delay: i * 0.05 });
+    }
+    noise(0.25, 0.08, 5000);
+  },
+  crtOff(): void {
+    tone({ type: 'sine', from: 1500, to: 60, dur: 0.28, vol: 0.12 });
+  },
+  boot(): void {
+    [392, 523, 659, 784].forEach((f, i) => tone({ type: 'square', from: f, dur: 0.06, vol: 0.07, delay: i * 0.09 }));
+  },
+  purr(): void {
+    [330, 294, 330].forEach((f, i) => tone({ type: 'triangle', from: f, to: f * 0.92, dur: 0.12, vol: 0.07, delay: i * 0.13 }));
+  },
+  yawn(): void {
+    tone({ type: 'triangle', from: 520, to: 240, dur: 0.45, vol: 0.06 });
+  },
+  gulp(): void {
+    tone({ type: 'sine', from: 420, to: 180, dur: 0.07, vol: 0.12 });
+  },
+  cheer(): void {
+    [659, 784, 988, 1319].forEach((f, i) => tone({ type: 'square', from: f, dur: 0.07, vol: 0.07, delay: i * 0.06 }));
+  },
+  sad(): void {
+    tone({ type: 'triangle', from: 440, to: 400, dur: 0.18, vol: 0.08 });
+    tone({ type: 'triangle', from: 330, to: 280, dur: 0.3, vol: 0.08, delay: 0.2 });
+  },
+  wince(): void {
+    tone({ type: 'square', from: 260, to: 200, dur: 0.06, vol: 0.06 });
+  },
+};
+
 /** Continuous engine hum for Neon Racer. */
 export function createEngine(): { set(speed: number): void; stop(): void } {
   const c = ac();

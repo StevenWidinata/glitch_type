@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0d14" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+    <title>Shift playground · glitch_type</title>
+  </head>
+  <body>
+    <div class="pg">
+      <header class="pg-top">
+        <a class="pg-brand" href="/">glitch_type</a>
+        <span class="pg-crumb">/ Shift playground</span>
+        <div class="pg-top-right">
+          <span class="pg-status" aria-live="polite"><span class="pg-status-dot" aria-hidden="true"></span><span id="status">Resting</span></span>
+        </div>
+      </header>
+
+      <main class="pg-main">
+        <section class="pg-stage-wrap" aria-label="Stage">
+          <div class="pg-stage" id="stage">
+            <p class="pg-hint">Click Shift, drag and throw it, or move the mouse back and forth over it to pet it</p>
+          </div>
+          <div class="pg-type">
+            <label class="pg-type-label" for="typer">Type the line to feed Shift your keystrokes</label>
+            <p class="pg-line" id="line" aria-hidden="true"></p>
+            <div class="pg-type-row">
+              <input id="typer" class="pg-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Start typing…" />
+              <span class="pg-streak"><span id="streak">0</span> streak</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="pg-panel" aria-label="Controls">
+          <section class="pg-group">
+            <h2>Idle animations</h2>
+            <p class="pg-note">Shift picks these at random every few seconds. Press one to play it now.</p>
+            <div class="pg-keys" id="moves"></div>
+          </section>
+
+          <section class="pg-group">
+            <h2>Game reactions</h2>
+            <div class="pg-keys" id="reactions"></div>
+          </section>
+
+          <section class="pg-group">
+            <h2>Click chain</h2>
+            <p class="pg-note">Each click within 2.5 seconds escalates. The chain resets after the reboot.</p>
+            <ol class="pg-chain" id="chain">
+              <li>Startled hop</li>
+              <li>Curls into a ball</li>
+              <li>Rolls away</li>
+              <li>A keycap pops off</li>
+              <li>Stomps and turns its back</li>
+              <li>Glitches out and reboots</li>
+            </ol>
+          </section>
+
+          <section class="pg-group">
+            <h2>Settings</h2>
+            <div class="pg-field">
+              <span class="pg-field-label" id="size-label">Size</span>
+              <div class="pg-seg" role="radiogroup" aria-labelledby="size-label" id="sizes">
+                <button type="button" role="radio" data-scale="2" aria-checked="false">Corner</button>
+                <button type="button" role="radio" data-scale="4" aria-checked="true">Home</button>
+                <button type="button" role="radio" data-scale="6" aria-checked="false">Large</button>
+              </div>
+            </div>
+            <label class="pg-switch"><input type="checkbox" id="opt-sound" /> <span>Sound</span></label>
+            <label class="pg-switch"><input type="checkbox" id="opt-idle" checked /> <span>Random idle animations</span></label>
+            <label class="pg-switch"><input type="checkbox" id="opt-rm" /> <span>Reduced motion</span></label>
+            <p class="pg-note">Shift falls asleep after 30 seconds without activity nearby.</p>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/src/mascot/preview.ts"></script>
+  </body>
+</html>

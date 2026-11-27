@@ -1,0 +1,37 @@
+/* Shift, the keycap pangolin. The host element must be position: relative. */
+.shift {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 5;
+}
+
+.shift canvas {
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.shift-hit {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shift-hit.is-dragging {
+  cursor: grabbing;
+}
+
+.shift-hit:focus-visible {
+  outline: 2px solid #00f0ff;
+  outline-offset: 2px;
+}
