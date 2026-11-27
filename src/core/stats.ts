@@ -14,6 +14,7 @@ export function calcAcc(correct: number, total: number): number {
 
 /** Track hits and misses per key for the weak-key heatmap. */
 export function recordKey(expected: string, ok: boolean): void {
+  window.dispatchEvent(new CustomEvent('glitch:key', { detail: { ch: expected, ok } }));
   const k = expected.toLowerCase();
   if (k === ' ' || k.length !== 1) return;
   const s = (store.keyStats[k] ??= { hit: 0, miss: 0 });

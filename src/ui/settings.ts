@@ -30,6 +30,10 @@ export const settingsScreen: Screen = (root) => {
           <div class="seg" data-k="motion"><button data-v="1" aria-pressed="${s.reducedMotion}">On</button><button data-v="0" aria-pressed="${!s.reducedMotion}">Off</button></div>
         </div>
         <div class="set-row">
+          <div><h4>MASCOT</h4><p>Shift, the keycap pangolin. Lives in the claw machine and keeps you company in games on larger screens.</p></div>
+          <div class="seg" data-k="mascot"><button data-v="1" aria-pressed="${s.mascot}">On</button><button data-v="0" aria-pressed="${!s.mascot}">Off</button></div>
+        </div>
+        <div class="set-row">
           <div><h4>LANGUAGE</h4><p>Default word pack for games and lessons.</p></div>
           <div class="seg" data-k="lang"><button data-v="en" aria-pressed="${s.lang === 'en'}">English</button><button data-v="id" aria-pressed="${s.lang === 'id'}">Bahasa Indonesia</button></div>
         </div>
@@ -50,6 +54,7 @@ export const settingsScreen: Screen = (root) => {
       if (seg.dataset.k === 'sound') s.sound = v === '1';
       if (seg.dataset.k === 'motion') s.reducedMotion = v === '1';
       if (seg.dataset.k === 'lang') s.lang = v as Lang;
+      if (seg.dataset.k === 'mascot') s.mascot = v === '1';
       save();
       window.dispatchEvent(new Event('glitch:settings'));
       sfx.key();

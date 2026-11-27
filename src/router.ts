@@ -8,7 +8,7 @@ const routes = new Map<string, Loader>();
 let current: Cleanup | void;
 let renderId = 0;
 let notFound: Screen = (root) => {
-  root.innerHTML = '<div class="not-found"><div><h1>404</h1><p class="muted">signal lost</p><a class="btn" href="#/">Back to menu</a></div></div>';
+  root.innerHTML = '<div class="not-found"><div><h1>404</h1><p class="muted">signal lost</p><div class="nf-stage"></div><a class="btn" href="#/">Back to menu</a></div></div>';
 };
 
 export function route(path: string, loader: Loader): void {

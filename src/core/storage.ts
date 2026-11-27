@@ -8,6 +8,8 @@ export interface Settings {
   volume: number; // 0..1
   reducedMotion: boolean;
   lang: Lang;
+  /** show Shift, the mascot */
+  mascot: boolean;
 }
 
 export interface RunRecord {
@@ -55,6 +57,7 @@ function defaults(): SaveData {
       sound: true,
       volume: 0.6,
       reducedMotion: false,
+      mascot: true,
       lang: navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en',
     },
     history: [],

@@ -413,6 +413,24 @@ button {
   text-align: center;
 }
 
+.not-found .nf-stage {
+  position: relative;
+  width: min(420px, 88vw);
+  height: 160px;
+  margin: 8px auto 20px;
+}
+
+/* Shift's corner dock on desktop pages and games */
+.shift-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 0;
+  width: 260px;
+  height: 140px;
+  z-index: 60;
+  pointer-events: none;
+}
+
 .not-found h1 {
   font-family: var(--font-display);
   font-size: clamp(60px, 14vw, 160px);

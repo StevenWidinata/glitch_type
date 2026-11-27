@@ -47,6 +47,7 @@ export function showResults(opts: ResultOpts): () => void {
       <div class="share-box"><p class="muted" style="font-size:13px">Send this link. Your friend plays the exact same round and has to beat your score.</p><input readonly /></div>
     </div>`;
   document.body.append(ov);
+  window.dispatchEvent(new CustomEvent('glitch:result', { detail: { win: opts.win } }));
 
   const retry = () => {
     close();

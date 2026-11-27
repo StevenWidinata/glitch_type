@@ -10,7 +10,21 @@ import { clawState } from './state';
 
 const { Engine, Bodies, Body, Composite, Query, Events, Sleeping } = Matter;
 
-type ClawMode = 'idle' | 'drop' | 'grab' | 'miss' | 'lift' | 'holding' | 'release';
+type ClawMode = 'idle' | 'drop' | 'grab' | 'miss' | 'lift' | 'holding' | 'release' | 'mascot';
+
+/** Shift, the mascot, living among the crates. Coordinates are the machine canvas's CSS pixels. */
+export interface MachineMascot {
+  contains(x: number, y: number): boolean;
+  /** is Shift directly below this x (at any height)? */
+  under(x: number): boolean;
+  grab(): void;
+  holdAt(x: number, y: number): void;
+  letGo(): void;
+  toss(vx: number, vy: number): void;
+  drawInto(ctx: CanvasRenderingContext2D): void;
+  /** radius of the curled-up ball in CSS px */
+  readonly ballRadius: number;
+}
 
 interface Crate {
   def: CrateDef;
@@ -25,7 +39,7 @@ export interface MachineEvents {
   onThud(strength: number): void;
 }
 
-export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) {
+export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents, mascot?: MachineMascot) {
   const ctx = canvas.getContext('2d')!;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let W = 0;
@@ -113,6 +127,7 @@ export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) 
     dir: 0,
     vx: 0,
     held: null as Crate | null,
+    heldMascot: false,
     heldX: 0,
     heldY: 0,
     heldA: 0,
@@ -196,6 +211,7 @@ export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) 
       Body.setVelocity(c.body, { x: (Math.random() - 0.5) * 10, y: -10 - Math.random() * 8 });
       Body.setAngularVelocity(c.body, (Math.random() - 0.5) * 0.5);
     }
+    mascot?.toss((Math.random() - 0.5) * 900, 900 + Math.random() * 500);
     sfx.whoosh();
     return true;
   }
@@ -285,7 +301,17 @@ export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) 
         claw.vx = 0;
         claw.open = 1;
         claw.tip += Math.max(700, H * 1.6) * dt;
-        const hit = crateUnder(claw.x, claw.tip + 3);
+        // Shift is drawn in front of the crates, so when the claw is lined up over it, it reaches past them
+        const forMascot = mascot?.under(claw.x) ?? false;
+        if (forMascot && mascot?.contains(claw.x, claw.tip + 3)) {
+          mascot.grab();
+          claw.heldMascot = true;
+          claw.mode = 'grab';
+          claw.timer = 0.2;
+          sfx.thud();
+          break;
+        }
+        const hit = forMascot ? null : crateUnder(claw.x, claw.tip + 3);
         if (hit) {
           removeFromWorld(hit);
           wakeAll();
@@ -308,6 +334,7 @@ export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) 
         claw.open = Math.max(0, claw.open - dt * 7);
         claw.timer -= dt;
         if (claw.held) followClaw(dt * 14);
+        if (claw.heldMascot) carryMascot();
         if (claw.timer <= 0) claw.mode = 'lift';
         break;
       }
@@ -315,9 +342,14 @@ export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) 
         claw.tip -= Math.max(520, H * 1.2) * dt;
         if (claw.held) followClaw(dt * 14);
         else claw.open = Math.max(0, claw.open - dt * 7);
+        if (claw.heldMascot) carryMascot();
         if (claw.tip <= restTip()) {
           claw.tip = restTip();
-          if (claw.held) {
+          if (claw.heldMascot) {
+            // Shift is not a prize you get to keep: it wriggles at the top, then drops free
+            claw.mode = 'mascot';
+            claw.timer = 1.1;
+          } else if (claw.held) {
             followClaw(1);
             claw.mode = 'holding';
             sfx.power();
@@ -335,6 +367,18 @@ export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) 
       }
       case 'holding':
         break;
+      case 'mascot': {
+        claw.timer -= dt;
+        carryMascot(claw.timer < 0.5 ? Math.sin(claw.timer * 60) * 3 * s : 0);
+        if (claw.timer <= 0) {
+          mascot?.letGo();
+          claw.heldMascot = false;
+          claw.mode = 'release';
+          claw.timer = 0.3;
+          sfx.whoosh();
+        }
+        break;
+      }
       case 'release': {
         claw.open = Math.min(1, claw.open + dt * 6);
         claw.timer -= dt;
@@ -342,6 +386,11 @@ export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) 
         break;
       }
     }
+  }
+
+  function carryMascot(shake = 0): void {
+    if (!mascot) return;
+    mascot.holdAt(claw.x + shake, claw.tip + mascot.ballRadius - 6 * s);
   }
 
   /** move the grabbed crate rigidly into position under the claw, turning upright */
@@ -521,6 +570,7 @@ export function createMachine(canvas: HTMLCanvasElement, events: MachineEvents) 
       if (!c.inWorld) continue;
       drawCrate(ctx, c.def, c.body.position.x, c.body.position.y, cw, ch, c.body.angle);
     }
+    mascot?.drawInto(ctx);
     drawTornado(t);
     if (claw.held) drawCrate(ctx, claw.held.def, claw.heldX, claw.heldY, cw, ch, claw.heldA, { glow: 0.8 });
     drawClaw(t);

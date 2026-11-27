@@ -11,6 +11,7 @@ import { createDrawer } from './claw/drawer';
 import { clawState } from './claw/state';
 import { CRATES, crateById, type CrateDef } from './claw/crates';
 import { playOpening, playClosing, revealPage } from './claw/openings';
+import { Shift } from '../mascot/shift';
 
 export const homeScreen: Screen = (root) => {
   root.innerHTML = `
@@ -62,7 +63,14 @@ export const homeScreen: Screen = (root) => {
   const tornadoBtn = root.querySelector<HTMLButtonElement>('.tornado')!;
   const cabinet = root.querySelector<HTMLDivElement>('.cabinet')!;
 
+  const glass = root.querySelector<HTMLDivElement>('.glass')!;
   const bg = createBackground(bgCanvas);
+  // Shift, the mascot, lives among the crates. The machine draws it so the claw layers over it.
+  const shiftScale = () => (glass.clientWidth >= 520 ? 2 : 1);
+  const shift = store.settings.mascot
+    ? new Shift({ stage: glass, scale: shiftScale(), floor: 10, start: 0.2 + Math.random() * 0.6, external: true })
+    : null;
+  shift?.setReducedMotion(store.settings.reducedMotion);
   const drawer = createDrawer(arcade);
   let busy = false; // during opening / closing animations
 
@@ -73,7 +81,7 @@ export const homeScreen: Screen = (root) => {
       sfx.thud();
       if (v > 14) shake();
     },
-  });
+  }, shift ?? undefined);
 
   // ---- returning from a game? the crate comes back in the claw ----
   const returning = crateById(clawState.opened);
@@ -197,6 +205,7 @@ export const homeScreen: Screen = (root) => {
   const onResize = () => {
     bg.resize();
     machine.resize();
+    shift?.setScale(shiftScale());
   };
   window.addEventListener('resize', onResize);
 
@@ -233,5 +242,6 @@ export const homeScreen: Screen = (root) => {
     window.removeEventListener('resize', onResize);
     drawer.destroy();
     machine.destroy();
+    shift?.destroy();
   };
 };

@@ -53,7 +53,7 @@ export function runRacer(root: HTMLElement, cfg: RacerConfig, onEnd: (r: RacerRe
         <button class="hud-btn" data-h="quit" type="button">ESC quit</button>
       </div>
       <div class="rc-lights" data-h="lights"><i></i><i></i><i></i><span></span></div>
-      <div class="rc-dash">
+      <div class="rc-dash" data-shift-perch>
         <div class="rc-gauge">
           <svg viewBox="0 0 120 70" aria-hidden="true">
             <path d="M10 64 A50 50 0 0 1 110 64" class="rc-arc-bg" />

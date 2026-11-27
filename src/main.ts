@@ -2,6 +2,7 @@ import './styles/theme.css';
 import { route, startRouter } from './router';
 import { store } from './core/storage';
 import { sfx } from './core/audio';
+import { startCompanion } from './mascot/companion';
 
 function applySettings(): void {
   document.documentElement.classList.toggle('reduce-motion', store.settings.reducedMotion);
@@ -33,4 +34,5 @@ route('/bomb', () => import('./ui/bomb-page').then((m) => m.bombScreen));
 route('/bomb/play', () => import('./ui/bomb-page').then((m) => m.bombPlayScreen));
 route('/challenge', () => import('./ui/challenge').then((m) => m.challengeScreen));
 
+startCompanion();
 startRouter();
