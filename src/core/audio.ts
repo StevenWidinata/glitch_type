@@ -5,8 +5,19 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
 
+/**
+ * Browsers refuse to start audio until the visitor has clicked, tapped or typed,
+ * and log a warning every time a page tries. Older browsers without the
+ * userActivation API keep the old behaviour.
+ */
+function mayStartAudio(): boolean {
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  return ua ? ua.hasBeenActive : true;
+}
+
 function ac(): AudioContext | null {
   if (!store.settings.sound) return null;
+  if (!mayStartAudio()) return null;
   try {
     if (!ctx) {
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
